@@ -2,14 +2,14 @@
 import PlaceCard from './components/PlaceCard.vue'
 </script>
 <template>
-<main>
-<h1>ที่เที่ยวในจังหวัดน่าน</h1>
-<p>จัดทําโดย นายธนภัทรื พงศ์ศิริ
-<ul>
-<li>วัดภูมินทร์</li>
-<li>ดอยเสมอดาว</li>
-<li>บ่อเกลือ</li>
-</ul>
-<PlaceCard />
-</main>
+  <main>
+    <h1>ที่เที่ยวในจังหวัดน่าน</h1>
+    <p>จัดทําโดย นายธนภัทรื พงศ์ศิริ</p>
+    <ul>
+      <li>วัดภูมินทร์</li>
+      <li>ดอยเสมอดาว</li>
+      <li>บ่อเกลือ</li>
+    </ul>
+    <PlaceCard />
+  </main>
 </template>
