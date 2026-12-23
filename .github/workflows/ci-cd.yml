@@ -1,3 +1,4 @@
+
 name: CI/CD
 
 on:
@@ -14,16 +15,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+
       - uses: actions/setup-node@v6
         with:
           node-version: 24
           cache: npm
+
       - run: npm ci
       - run: npm run lint --if-present
       - run: npm run test:unit --if-present
       - run: npm run build
-      # ให้ refresh หน้าย่อยของ Vue Router ได้
+
+      # Vue Router refresh
       - run: cp dist/index.html dist/404.html
+
       - uses: actions/upload-pages-artifact@v4
         if: github.event_name == 'push'
         with:
@@ -33,25 +38,44 @@ jobs:
     needs: ci
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
+
     permissions:
       pages: write
       id-token: write
+
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
   docker:
     needs: ci
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
+
     env:
       IMAGE: ${{ secrets.DOCKER_USER }}/cicd_practice1
+
     steps:
       - uses: actions/checkout@v6
-      - run: |
-          echo "${{ secrets.DOCKER_TOKEN }}" |
-          docker login -u "${{ secrets.DOCKER_USER }}" --password-stdin
-      - run: docker build -t $IMAGE:${{ github.sha }} -t $IMAGE:latest .
-      - run: docker push --all-tags $IMAGE
+
+      # Docker Login
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_USER }}
+          password: ${{ secrets.DOCKER_TOKEN }}
+
+      # Build Docker Image
+      - name: Build Docker Image
+        run: |
+          docker build \
+            -t $IMAGE:${{ github.sha }} \
+            -t $IMAGE:latest .
+
+      # Push Docker Image
+      - name: Push Docker Image
+        run: docker push --all-tags $IMAGE
